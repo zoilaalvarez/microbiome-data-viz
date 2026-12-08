@@ -5,7 +5,7 @@ date: "2026-12-07"
 output: html_document
 ---
 
-# Workshop introduction
+# 1 Workshop introduction
 COBRE PRCMS workshop: "Exploring Microbiome Data Through Visualization in R"
 In this workshop, we will be using publicly available data from Wastyk, et al. (2021) to generate
 basic microbiome visualizations that will help workshop participants understand Microbial Ecology
@@ -15,13 +15,13 @@ analysis.
 Reference: https://doi.org/10.1016/j.cell.2021.06.019 
 Data is available from https://github.com/SonnenburgLab/fiber-fermented-study/blob/master/R/16S/16S_data_working.Rmd
 
-## R Markdown
+## 1.1 R Markdown
 
 This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
 
 When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document.
 
-## Workshop workflow
+## 1.2 Workshop workflow
 
 ```text
 INPUTS
@@ -44,13 +44,13 @@ INPUTS
                                            Beta Diversity Plots
 ```
 
-## Before we begin
+## 1.3 Before we begin
 1. Download current versions of R and R Studio to your computer. If you're reading this, that is a good sign that the download worked!
 2. Save this R markdown and the input files in the same folder on your computer.
 3. Install the required packages below.
 
 
-# Package installation
+# 2 Package installation
 If you want to learn more about these packages, enter help("package_name") 
 (e.g. help("vegan")) in the Console below, or use Google to find each package's documentation.
 ```{r}
@@ -58,18 +58,18 @@ If you want to learn more about these packages, enter help("package_name")
 #     install.packages("BiocManager")
 
 # BiocManager::install("phyloseq")
+# install.packages("vegan")
 # install.packages("readr")
 # install.packages("dplyr")
 # install.packages("tibble")
 # install.packages("ggplot2")
+# install.packages("ggpubr")
 # install.packages("rcartocolor")
 # install.packages("Polychrome")
-# install.packages("vegan")
-# install.packages("ggpubr")
 ```
 
 
-# Set up R Markdown options, load packages, set working directory
+# 3 Set up R Markdown options, load packages, set working directory
 ```{r setup, include=FALSE}
 # R markdown options
 knitr::opts_chunk$set(echo = TRUE)
@@ -100,7 +100,7 @@ getwd()
 ```
 
 
-# Import and format data tables 
+# 4 Import and format data tables 
 We are working with the following tables:
 - OTU table
 - Metadata table
@@ -108,7 +108,7 @@ We are working with the following tables:
 These are the output from initial steps in microbiome data analysis, typically run on QIIME2 or R.
 In this section we will import, explore each of them, and prepare them for phyloseq.
 
-## Import and format metadata table
+## 4.1 Import and format metadata table
 ```{r}
 metadata_raw <- read_tsv("sonnenburg_2021_metadata.tsv") # imports tsv table
 metadata <- metadata_raw %>%
@@ -119,7 +119,7 @@ metadata <- metadata %>%
   mutate(Timepoint = droplevels(as.factor(Timepoint)))
 ```
 
-## Import and format taxonomy table
+## 4.2 Import and format taxonomy table
 ```{r}
 taxonomy_raw <- read_tsv("sonnenburg_2021_taxonomy.tsv")
 taxonomy <- taxonomy_raw %>%
@@ -127,7 +127,7 @@ taxonomy <- taxonomy_raw %>%
   mutate(across(everything(), ~ sub(".*?__", "", .x))) # removes text before __ across all cells (e.g. p__Proteobacteria --> Proteobacteria)
 ```
 
-## Import and format otu table
+## 4.3 Import and format otu table
 ```{r}
 otu_raw <- read_tsv("sonnenburg_2021_otu_table.tsv")
 otu <- otu_raw %>%
@@ -135,42 +135,46 @@ otu <- otu_raw %>%
   t(.) # transpose to set in correct orientation for phyloseq
 ```
 
-# Explore data tables
-## Verify metadata categories
+# 5 Explore data tables
+## 5.1 Verify metadata categories
 ```{r}
 colnames(metadata)
 ```
 
-### Metadata: number of samples per group
+### 5.1.1 Metadata: number of samples per group
 ```{r}
 table(metadata$Group)
 ```
 
-### Metadata: number of samples per group & per timepoint
+### 5.1.2 Metadata: number of samples per group & per timepoint
 ```{r}
 table(metadata$Timepoint, metadata$Group)
 ```
 
-### Metadata: number of samples per participant
+### 5.1.3 Metadata: number of samples per participant
 ```{r}
 table(metadata$Participant)
 ```
 
+### 5.2 Open OTU table and view
 
-# Assemble phyloseq object
-## Convert data tables to phyloseq format
+### 5.3 Open Taxonomy table and view
+
+
+# 6 Assemble phyloseq object
+## 6.1 Convert data tables to phyloseq format
 ```{r}
 OTU <- otu_table(as.matrix(otu), taxa_are_rows = TRUE)
 SAMPLE <- sample_data(metadata)
 TAXTABLE <- tax_table(as.matrix(taxonomy))
 ```
 
-## Generate phyloseq object
+## 6.2 Generate phyloseq object
 ```{r}
 ps <- phyloseq(OTU,SAMPLE,TAXTABLE)
 ```
 
-# Summary table
+# 7 Generate Summary Table
 The summary table shows a summary of the read counts for the samples in the project.
 We can use the phyloseq sample_sums() function to pull the total number of reads per sample, and
 generate the table using dplyr functions mutate(), group_by(), and summarize().
@@ -197,14 +201,13 @@ data.frame(sample_data(ps)) %>%
 
 Now let's plot!
 
-# Taxa Barplots
+# 8 Taxa Barplots
 We can present taxa barplots at any taxonomic level, depending on what is of interest to us.
 As a preliminary check, I always plot taxa at the phylum level and at the genus level.
 
-# Taxa Barplot at the Phylum level
+## 8.1 Taxa Barplot at the Phylum level
 
-## Plot Phylum level taxa barplot
-### The simplest way of plotting
+### 8.1.1 The simplest way of plotting
 The simplest way of plotting is... not the most aesthetic or clear,
 but it can give us a preliminary overview.
 ```{r}
@@ -219,8 +222,8 @@ plot_bar(ps_phy, fill = "Phylum") +
 
 For more customizable and aesthetically pleasing plots, we use ggplot2.
 
-### Plotting with ggplot2 for a more customizable plot
-#### Prepare dataframe
+### 8.1.2 Plotting with ggplot2 for a customizable plot - Phylum level
+#### 8.1.2.1 Prepare dataframe
 Before plotting, we convert the phyloseq object into a dataframe (this collapses all the phyloseq information together), agglomerate taxa at the desired taxonomic level, and calculate relative abundances. We also have the option of arranging the samples in a specific order.
 
 ```{r}
@@ -233,7 +236,7 @@ ps_phylum <- ps %>%
 ```
 
 
-#### Select a color palette
+#### 8.1.2.2 Select a color palette
 Before plotting, you must select a **color palette**.
 Many color palettes exist for R (https://github.com/EmilHvitfeldt/r-color-palettes)
 Coolors is another great resource for making color palettes from scratch: https://coolors.co/
@@ -260,7 +263,7 @@ Below is an example of how we would set a color palette manually:
 #   )
 ```
 
-#### Plotting the stacked bar chart
+#### 8.1.2.3 Plotting the stacked bar chart
 ```{r}
 ggplot(ps_phylum) + 
   geom_col(mapping = aes(x = Sample, y = Abundance, fill = Phylum), 
@@ -293,7 +296,7 @@ ggplot(ps_phylum) +
 # ggsave("taxa_barplot_phylum.pdf") # Allows us to save the last figure created. We can designate the folder, height and width.
 ```
 
-##### Optional challenge: Plot taxa barplot that is summarized by Group at the last Timepoint
+##### 8.1.2.3.1 Optional challenge: Plot taxa barplot that is summarized by Group at the last Timepoint
 ```{r}
 # ps_phylum_tp9 <- ps_phylum %>%
 #   filter(Timepoint == "9")
@@ -328,10 +331,11 @@ ggplot(ps_phylum) +
 ```
 
 
-## Taxa barplot at the Genus level
+## 8.2 Taxa barplot at the Genus level
 In this section, we will repeat the previous steps but make a plot for taxa at the Genus level.
 
-### Prepare dataframe
+### 8.2.1 Plotting with ggplot2 for a customizable plot - Genus Level
+#### 8.2.1.1 Prepare dataframe
 Before plotting, we convert the phyloseq object into a dataframe (this collapses all the phyloseq information together), agglomerate taxa at the desired taxonomic level, and calculate relative abundances. We also have the option of arranging the samples in a specific order.
 
 ```{r}
@@ -343,7 +347,7 @@ ps_genus <- ps %>%
                             levels = c("1", "2", "3", "4", "5", "6", "7", "8", "9")))      # Order by timepoint
 ```
 
-### Plotting all Genera
+#### 8.2.1.2 Plotting all Genera
 Depending on how many genera are in the samples, plotting all genera may or may not be the best way to do it.
 For example, in the vaginal microbiome, which is not very diverse and most of the time contains few genera, this may be possible.
 Let's see what happens in the gut microbiome:
@@ -374,10 +378,10 @@ ggplot(ps_genus) +
   guides(fill=guide_legend(ncol=10, byrow=FALSE))
 ```
 
-### Plotting Top 20 Genera for better visualization
+### 8.2.2 Plotting Top 20 Genera for better visualization
 Because we have so many genera in the gut microbiome, we may choose to plot the most abundant genera only.
 
-#### Selecting top genera and calculating relative abundances
+#### 8.2.2.1 Selecting top genera and calculating relative abundances
 ```{r}
 # Rank classified genera by overall mean relative abundance
 genus_rank <- ps_genus %>%
@@ -408,7 +412,7 @@ top_n_genus <- ps_genus %>%
   ungroup()  # Remove grouping
 ```
 
-#### Plotting the stacked bar chart for top 20 genera
+#### 8.2.2.2 Plotting the stacked bar chart for top 20 genera
 ```{r}
 # Generate a 20 color palette (preloaded)
 palette_20 <- unname(alphabet.colors(20))
@@ -445,8 +449,8 @@ ggplot(top_n_genus) +
 ```
 
 
-# Diversity analyses
-## Rarefaction
+# 9 Preparation for diversity analyses
+## 9.1 Rarefaction
 Before conducting alpha and beta diversity analyses, we will rarefy the data.
 
 Rarefaction normalizes across samples to make read depth similar across the dataset, as read
@@ -457,13 +461,13 @@ on how much data the researcher wants to retain and how many samples would get d
 
 We will rarefy to the same depth the paper authors rarefied: 3,649 reads per sample.
 
-### Set rarefaction depth
+### 9.1.1 Set rarefaction depth
 ```{r}
 # Set rarefaction depth (raremax)
 raremax <- 3649
 ```
 
-### Plot rarefaction curve
+### 9.1.2 Plot rarefaction curve
 The rarefaction curve allows us to evaluate different rarefaction depths.
 
 ```{r}
@@ -471,7 +475,7 @@ rarecurve(t(otu), step = 200, col = "blue", cex = 0.6)  # plots rarefaction curv
 abline(v = raremax) # adds line to previous graph
 ```
 
-### Prepare dataset for rarefaction
+### 9.1.3 Prepare dataset for rarefaction
 
 Before rarefying, we must:
 1. Remove samples with read counts below the chosen rarefaction depth.
@@ -495,15 +499,15 @@ metadata_raremax <- metadata %>%
 otu_raremax_t <- data.frame(t(otu_raremax))
 ```
 
-### Rarefy without replacement
+### 9.1.4 Rarefy without replacement
 ```{r}
 # Rarefying without replacement
 otu_rarefied <- rrarefy(otu_raremax_t, raremax)
 otu_rarefied_t <- data.frame(t(otu_rarefied)) 
 ```
 
+### 9.1.5 Make phyloseq object using rarefied dataset
 ```{r}
-# Make phyloseq object for rarefied data
 OTU_RARE <- otu_table(as.matrix(otu_rarefied_t), taxa_are_rows = TRUE)
 TAXTABLE <- tax_table(ps)
 SAMPLE <- sample_data(ps)
@@ -512,32 +516,33 @@ ps_rare <- phyloseq(OTU_RARE, SAMPLE, TAXTABLE)
 ```
 
 
-# Alpha diversity analysis
+# 10 Alpha diversity analysis
 Several metrics exist for alpha diversity analysis. Here, we will calculate the Chao1 index and Observed OTUs, measures of richness, and 
 the Shannon index, a measure of diversity. For this, we will need use functions from the phyloseq package.
 
 For all alpha diversity calculations we will be using phyloseq's estimate_richness() function, which can calculate different indexes.
 
-## Calculate Shannon Index
+## 10.1 Calculate diversity indexes
+### 10.1.1 Calculate Shannon Index
 ```{r}
 shannon <- estimate_richness(ps_rare, measures = "shannon")
 shannon_rn <- rownames_to_column(shannon, var = "sample_name")
 ```
 
-## Calculate Chao1 Index
+### 10.1.2 Calculate Chao1 Index
 ```{r}
 chao1 <- estimate_richness(ps_rare, measures = "Chao1")
 chao1_rn <- rownames_to_column(chao1, var = "sample_name")
 ```
 
-# Calculate Observed OTUs per sample
+### 10.1.3 Calculate Observed OTUs per sample
 ```{r}
 obs_richness <- estimate_richness(ps_rare, measures = "Observed")
 obs_rn <- rownames_to_column(obs_richness, var = "sample_name")
 ```
 
 
-## Make merged dataset with alpha diversity indexes and metadata to facilitate plotting
+## 10.2 Make merged dataset with alpha diversity indexes and metadata to facilitate plotting
 ```{r}
 # Merge Shannon with metadata
 metadata_raremax_rn <- metadata_raremax %>%
@@ -549,14 +554,14 @@ alpha_div <- shannon_rn %>%
 ```
 
 
-# Plot and add statistical comparisons
+## 10.3 Plot and add statistical comparisons
 We can perform different statistical comparisons depending on the qualities of the data we have.
 Most of the time, diversity index data do not meet requirements for ANOVA, so here we will be
 performing a Kruskal-Wallis test with a post-hoc Wilcoxon pairwise test, which is better for
 non-parametric data. The statistical test you perform on your data will depend on the qualities
 of your data.
 
-### Shannon Diversity Index by Group
+### 10.3.1 Shannon Diversity Index by Group
 Here, we determine the pairwise comparisons we want to make, plot the data using ggplot, and 
 using ggpubr add statistical comparisons.
 
@@ -582,7 +587,7 @@ ggplot(data = alpha_div, aes(x = Group, y = Shannon)) +
 # ggsave("alpha_by_group.pdf") # Allows us to save the last figure created. We can designate the folder, height and width.
 ```
 
-### Alpha diversity in Fiber Diet Samples by Timepoint
+### 10.3.2 Alpha diversity in Fiber Diet Samples by Timepoint
 Here, we subset the dataframe to contain only Fiber Group samples, and plot the data.
 We can add pairwise comparisons if the initial test is significant.
 
@@ -602,7 +607,7 @@ ggplot(data = fiber_alpha, aes(x = Timepoint, y = Shannon)) +
 # ggsave("alpha_div_fiber.pdf") # Allows us to save the last figure created. We can designate the folder, height and width.
 ```
 
-### Alpha diversity in Fermented diet Samples by Timepoint
+### 10.3.3 Alpha diversity in Fermented Diet Samples by Timepoint
 Here, we subset the dataframe to contain only Fermented Group samples, and plot the data.
 We can add pairwise comparisons if the initial test is significant.
 
@@ -623,8 +628,8 @@ ggplot(data = ferm_alpha, aes(x = Timepoint, y = Observed)) +
 ```
 
 
-# Beta diversity
-## Calculate distance matrix.
+# 11 Beta diversity
+## 11.1 Calculate distance matrix
 A distance matrix, briefly, is a table of pairwise dissimilarities between samples, quantifying how different their microbial community compositions are.
 
 vegan::avgdist() calculates an average distance matrix by repeatedly subsampling samples to a common sequencing depth, calculating dissimilarities at each iteration, and averaging the results. (equivalent to rarefaction)
@@ -636,7 +641,7 @@ avgdist() can employ different methods to calculate the distance matrix. Here, w
 rare_dist_matrix <- avgdist(otu_raremax_t, raremax) # avgdist rarefies the data, unlike vegdist
 ```
 
-## Generate PCoA object
+## 11.2 Generate PCoA object
 vegan::wcmdscale() (Weighted classical multidimensional scaling) performs principal coordinates analysis.
 After running wcmdscale, we extract the main results into pcoa_scores and eigenvalues, and combine them with our metadata.
 ```{r}
@@ -661,7 +666,7 @@ pcoa_scores <- pcoa_scores %>%
 pcoa_combined <- left_join(pcoa_scores, metadata_raremax_rn, by = "sample_name")
 ```
 
-## Plot PCoA using ggplot
+## 11.3 Plot PCoA using ggplot
 We can change color to show different timepoints and also add a different variable by integrating shapes.
 For continuous variables, we can employ sizes as well.
 
@@ -706,12 +711,12 @@ ggplot(pcoa_combined, aes(x = PCoA1, y = PCoA2, color = Group)) +
 # ggsave("pcoa_by_group.pdf") # Allows us to save the last figure created. We can designate the folder, height and width.
 ```
 
-## Statistical comparisons of Beta Diversity 
+## 11.4 Statistical comparisons of Beta Diversity 
 It is important that all beta diversity figures be accompanied by statistical comparisons. Many times, all we see are blobs on a plot. 
 These help us tell them apart and figure out what is happening.
 PERMANOVA and PERMDISP must be taken into account together.
 
-### PERMANOVA
+### 11.4.1 PERMANOVA
 Tests whether microbial community composition differs significantly among groups.
 ```{r}
 adonis2(rare_dist_matrix ~ Group,
@@ -736,7 +741,7 @@ This is useful if we have more than two groups.
 # )
 ```
 
-### PERMDISP
+### 11.4.2 PERMDISP
 Tests whether the variability (dispersion) of samples within groups differs significantly.
 ```{r}
 bd_m <- betadisper(rare_dist_matrix,
@@ -744,7 +749,7 @@ bd_m <- betadisper(rare_dist_matrix,
 anova(bd_m)
 ```
 
-#### Beta Dispersion Plot
+#### 11.4.3 Beta Dispersion Plot
 Allows us to visualize within group dispersion.
 ```{r}
 boxplot(
