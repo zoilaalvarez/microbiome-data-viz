@@ -51,6 +51,8 @@ INPUTS
 
 
 # 2 Package installation
+If you have not installed the required packages, uncomment these lines and run the installation code.
+
 If you want to learn more about these packages, enter help("package_name") 
 (e.g. help("vegan")) in the Console below, or use Google to find each package's documentation.
 ```{r}
