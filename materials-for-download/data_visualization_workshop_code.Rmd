@@ -54,18 +54,18 @@ INPUTS
 If you want to learn more about these packages, enter help("package_name") 
 (e.g. help("vegan")) in the Console below, or use Google to find each package's documentation.
 ```{r}
-# if (!require("BiocManager", quietly = TRUE))
-#     install.packages("BiocManager")
+if (!require("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
 
-# BiocManager::install("phyloseq")
-# install.packages("vegan")
-# install.packages("readr")
-# install.packages("dplyr")
-# install.packages("tibble")
-# install.packages("ggplot2")
-# install.packages("ggpubr")
-# install.packages("rcartocolor")
-# install.packages("Polychrome")
+BiocManager::install("phyloseq")
+install.packages("vegan")
+install.packages("readr")
+install.packages("dplyr")
+install.packages("tibble")
+install.packages("ggplot2")
+install.packages("ggpubr")
+install.packages("rcartocolor")
+install.packages("Polychrome")
 ```
 
 
